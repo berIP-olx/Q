@@ -1,15 +1,21 @@
 
-name: FILZA External iOS IPA
+name: FILZA External iOS Texturas
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: macos-14
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install XcodeGen
@@ -23,20 +29,25 @@ jobs:
           xcodebuild \
             -project FILZA.xcodeproj \
             -scheme FILZA \
-            -configuration Release \
             -sdk iphoneos \
+            -configuration Release \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Create IPA
+      - name: Verify App
+        run: |
+          test -d build/Build/Products/Release-iphoneos/FILZA.app
+
+      - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/FILZA.app Payload/
-          zip -r FILZA-External-iOS.ipa Payload
+          cp -R build/Build/Products/Release-iphoneos/FILZA.app Payload/FILZA.app
+          zip -r FILZA_External_iOS_Texturas.zip Payload
 
-      - name: Upload IPA Artifact
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FILZA-External-iOS-IPA
-          path: FILZA-External-iOS.ipa
+          name: FILZA_External_iOS_Texturas
+          path: FILZA_External_iOS_Texturas.zip
           if-no-files-found: error
